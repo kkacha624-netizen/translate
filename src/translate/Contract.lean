@@ -177,11 +177,60 @@ theorem recover_spec (r : Recovery) (y : String) :
     y = recover r ↔ RecoverySpec r y := by
   cases h : safe r.2.1 <;> simp [recover, RecoverySpec, h, choice]
 
+abbrev Observation := Nat × Int × Int
+abbrev Summary := Int × Nat × Nat × Nat
+
+def aggregate : List Observation → Summary
+  | [] => (0,0,0,0)
+  | (_,x,y) :: tail =>
+    let (d,w,l,t) := aggregate tail
+    (d + (y-x), w + (decide (x < y)).toNat, l + (decide (y < x)).toNat,
+      t + (decide (x = y)).toNat)
+
+def summarySpec (rs : List Observation) : Summary :=
+  (((rs.map fun r => r.2.2 - r.2.1).sum),
+   (rs.filter fun r => decide (r.2.1 < r.2.2)).length,
+   (rs.filter fun r => decide (r.2.2 < r.2.1)).length,
+   (rs.filter fun r => decide (r.2.1 = r.2.2)).length)
+
+theorem aggregate_correct (rs : List Observation) :
+    aggregate rs = summarySpec rs := by
+  induction rs with
+  | nil => rfl
+  | cons head rs ih =>
+    rcases head with ⟨id,x,y⟩
+    unfold summarySpec at *
+    by_cases h : x < y
+    · have g : ¬ y < x := by omega
+      have k : x ≠ y := by omega
+      simp [aggregate, ih, h, g, k, Int.add_comm]
+    · by_cases g : y < x
+      · have k : x ≠ y := by omega
+        simp [aggregate, ih, h, g, k, Int.add_comm]
+      · have k : x = y := by omega
+        subst y
+        simp [aggregate, ih]
+
+def paired (ids right : List Nat) (rs : List Observation) : Option Summary :=
+  if !ids.isEmpty && ids == right && ids == rs.map Prod.fst then
+    some (aggregate rs)
+  else none
+
+theorem paired_correct (ids right : List Nat) (rs : List Observation) (s : Summary) :
+    paired ids right rs = some s ↔
+    ids ≠ [] ∧ ids = right ∧ ids = rs.map Prod.fst ∧ summarySpec rs = s := by
+  cases ids <;> simp [paired, aggregate_correct, and_assoc]
+
 open Lean
 def main (args : List String) : IO Unit := do
   let line ← (← IO.getStdin).getLine
   let json ← IO.ofExcept (Json.parse line)
-  if args == ["recover"] then
+  if args == ["paired"] then
+    let (ids,right,rs) ← IO.ofExcept (fromJson? (α := List Nat × List Nat × List Observation) json)
+    match paired ids right rs with
+    | none => IO.println "[]"
+    | some (d,w,l,t) => IO.println (toJson [d,Int.ofNat w,Int.ofNat l,Int.ofNat t]).compress
+  else if args == ["recover"] then
     let rs ← IO.ofExcept (fromJson? (α := List Recovery) json)
     IO.println (toJson (rs.map recover)).compress
   else if args == ["score"] then

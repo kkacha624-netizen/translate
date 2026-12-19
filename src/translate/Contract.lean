@@ -134,11 +134,45 @@ theorem accepted_context_order (c : Context) (h : (restore c).isSome = true) :
   apply protected_order
   simpa [render] using ((restore_spec c).mp h).2.1
 
+abbrev Hits := List (Bool × Bool)
+
+def tally : Hits → Nat × Nat × Nat
+  | [] => (0,0,0)
+  | (a,b) :: rest =>
+    let (x,y,n) := tally rest
+    (x + a.toNat,y + b.toNat,n + 1)
+
+def ScoreSpec (xs : Hits) (out : Nat × Nat × Nat) : Prop :=
+  out = ((xs.filter Prod.fst).length,(xs.filter Prod.snd).length,xs.length)
+
+theorem tally_correct (xs : Hits) : ScoreSpec xs (tally xs) := by
+  unfold ScoreSpec
+  induction xs with
+  | nil => rfl
+  | cons h xs ih =>
+    rcases h with ⟨a,b⟩
+    cases a <;> cases b <;> simp [tally, ih]
+
+def verifyScore (xs : Hits) (out : Nat × Nat × Nat) :=
+  !xs.isEmpty && tally xs == out
+
+theorem score_verifier (xs : Hits) (out : Nat × Nat × Nat) :
+    verifyScore xs out = true ↔ xs ≠ [] ∧ ScoreSpec xs out := by
+  have h := tally_correct xs
+  unfold ScoreSpec at *
+  simp only [verifyScore, Bool.and_eq_true, beq_iff_eq, h]
+  rw [eq_comm (b := out)]
+  cases xs <;> simp
+
 open Lean
 def main (args : List String) : IO Unit := do
   let line ← (← IO.getStdin).getLine
   let json ← IO.ofExcept (Json.parse line)
-  if args == ["context"] then
+  if args == ["score"] then
+    let xs ← IO.ofExcept (fromJson? (α := Hits) json)
+    let (x,y,n) := tally xs
+    IO.println (toJson (if verifyScore xs (x,y,n) then [x,y,n] else [])).compress
+  else if args == ["context"] then
     let cs ← IO.ofExcept (fromJson? (α := List Context) json)
     IO.println (toJson (cs.map restore)).compress
   else if args == ["pdf"] then

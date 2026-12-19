@@ -1,0 +1,312 @@
+{
+  "m2m100": {
+    "scores": {
+      "sentences": 24,
+      "chrF2": 34.449,
+      "terms": 8,
+      "relations": 10
+    },
+    "unchanged_fragments": 0,
+    "outputs": [
+      {
+        "id": 1,
+        "text": "モデルは、認証セットのクロスエントロピー損失を最小限にします。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 2,
+        "text": "重量を更新する前にグラディエントをカットします。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 3,
+        "text": "学習率はバッチサイズが上昇するにつれて減少します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 4,
+        "text": "ドロップは、ラベル化された例が不足している場合、過剰に満たされることを減らします。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 5,
+        "text": "観察からの後期分布を推定します。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 6,
+        "text": "残りの接続により、グラディエントは深いネットワークを通して流れることができます。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 7,
+        "text": "損失は、すべての非ゼロ入力に対して平均です。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 8,
+        "text": "サンプルサイズの増加は、推定器の変数を減らす。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 9,
+        "text": "クラシファーは、各入力順序にラベルを割り当てます。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 10,
+        "text": "ベースラインは、短い順序でのみ、私たちの方法を超える。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 11,
+        "text": "私たちは、フィンタニング中に最初の層のパラメーターを凍結します。",
+        "term": false,
+        "relation": true
+      },
+      {
+        "id": 12,
+        "text": "信頼の間隔は、より多くの測定が利用可能になるにつれて縮小します。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 13,
+        "text": "エンコーダ は、それぞれのトークンを密度の高いベクターにマップします。",
+        "term": true,
+        "relation": false
+      },
+      {
+        "id": 14,
+        "text": "デコーダ は、仮説を最も確率的に選択します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 15,
+        "text": "長距離依存症を捕獲するために自己注意機構を使用しています。",
+        "term": false,
+        "relation": true
+      },
+      {
+        "id": 16,
+        "text": "訓練データから複製を削除してデータ漏れを防ぐ。",
+        "term": false,
+        "relation": true
+      },
+      {
+        "id": 17,
+        "text": "図~\\ref{curve}は、エラーが限界にどのように依存しているかを示しています。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 18,
+        "text": "$x$を標準的な偏差によって分割することによって正常化します。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 19,
+        "text": "$n$ が倍増すると、計算コストは 4 つの要因で増加します。",
+        "term": true,
+        "relation": false
+      },
+      {
+        "id": 20,
+        "text": "$A$の独自値は、ベースの選択から独立しています。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 21,
+        "text": "量化前に$x$にガウシアの騒音を追加します。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 22,
+        "text": "式~\\eqref{loss} は、私たちが最小限にする客観機能を定義します。",
+        "term": false,
+        "relation": false
+      },
+      {
+        "id": 23,
+        "text": "エンコーダとは異なり、デコーダは原因マスクを使用しています。",
+        "term": false,
+        "relation": true
+      },
+      {
+        "id": 24,
+        "text": "\\cite{prior}で提案された方法は、私たちのアプローチよりもメモリが少なくなります。",
+        "term": true,
+        "relation": true
+      }
+    ]
+  },
+  "translategemma:12b": {
+    "scores": {
+      "sentences": 24,
+      "chrF2": 43.403,
+      "terms": 21,
+      "relations": 19
+    },
+    "unchanged_fragments": 0,
+    "outputs": [
+      {
+        "id": 1,
+        "text": "このモデルは、検証データセットにおけるクロスエントロピー損失を最小化するように設計されています。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 2,
+        "text": "重みを更新する前に、勾配をクリッピング（制限）します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 3,
+        "text": "学習率は、バッチサイズが増加するにつれて減少します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 4,
+        "text": "ドロップアウトは、ラベル付きデータが少ない場合に、過学習を抑制する効果があります。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 5,
+        "text": "我々は、観測データに基づいて、事後分布を推定します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 6,
+        "text": "残差接続は、深層ニューラルネットワークにおいて、勾配がネットワーク全体を伝播することを可能にします。",
+        "term": true,
+        "relation": false
+      },
+      {
+        "id": 7,
+        "text": "損失は、ゼロでないすべての要素について平均化されます。",
+        "term": false,
+        "relation": true
+      },
+      {
+        "id": 8,
+        "text": "標本サイズを増やすことで、推定値の分散を減少させることができます。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 9,
+        "text": "分類器は、入力された各シーケンスに対して、ラベルを付与します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 10,
+        "text": "基準となる手法は、短い系列データに対してのみ、提案手法よりも優れた性能を示します。",
+        "term": false,
+        "relation": true
+      },
+      {
+        "id": 11,
+        "text": "ファインチューニングの際、最初の層のパラメータは固定します。",
+        "term": true,
+        "relation": false
+      },
+      {
+        "id": 12,
+        "text": "測定回数が増えるにつれて、信頼区間は狭まります。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 13,
+        "text": "エンコーダは、各トークンを稠密なベクトルにマッピングします。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 14,
+        "text": "デコーダは、最も高い確率を持つ仮説を選択します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 15,
+        "text": "我々は、長距離依存関係を捉えるために、自己注意機構というモデルを使用しています。",
+        "term": true,
+        "relation": false
+      },
+      {
+        "id": 16,
+        "text": "訓練データから重複データを削除することで、データ漏洩を防止しています。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 17,
+        "text": "図~\\ref{curve} は、エラーが閾値にどのように依存するかを示しています。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 18,
+        "text": "$x$ の値を標準偏差で割ることで、正規化を行います。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 19,
+        "text": "$n$が2倍になると、計算コストが4倍に増加します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 20,
+        "text": "$A$ の固有値は、基底の選択に依存しません。",
+        "term": true,
+        "relation": false
+      },
+      {
+        "id": 21,
+        "text": "$x$を量子化する前に、ガウスノイズを付加します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 22,
+        "text": "式~\\eqref{loss} は、我々が最小化する目的関数を定義します。",
+        "term": true,
+        "relation": true
+      },
+      {
+        "id": 23,
+        "text": "エンコーダとは異なり、デコーダは因果関係に基づくマスクを使用しています。",
+        "term": false,
+        "relation": true
+      },
+      {
+        "id": 24,
+        "text": "提案されている\\cite{prior}の手法は、弊社の手法と比較して、必要なメモリ容量が少ないという特徴があります。",
+        "term": true,
+        "relation": false
+      }
+    ]
+  }
+}

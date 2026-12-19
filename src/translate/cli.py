@@ -1,6 +1,7 @@
 import argparse
 import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
 from contextlib import contextmanager
@@ -139,7 +140,14 @@ def run():
                 pdf=args.pdf,
                 main=args.main,
             )
-    except (ValueError, RuntimeError, OSError, tarfile.TarError, KeyError) as exc:
+    except (
+        ValueError,
+        RuntimeError,
+        OSError,
+        tarfile.TarError,
+        KeyError,
+        subprocess.TimeoutExpired,
+    ) as exc:
         parser.error(str(exc))
     print(
         f"{args.output} | {docs} TeX | {total - kept}/{total} translated | {kept} unchanged | Lean OK"

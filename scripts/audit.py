@@ -20,7 +20,11 @@ def inventory(root):
 def audit(source, output):
     counts = Counter()
     names = inventory(source)
-    if not names or names != inventory(output):
+    saved = inventory(output)
+    pdf = Path("translated.pdf")
+    if pdf not in names and pdf in saved:
+        saved.remove(pdf)
+    if not names or names != saved:
         raise ValueError("different or empty file inventory")
     for name in sorted(names):
         a, b = (root.joinpath(name).read_bytes() for root in (source, output))

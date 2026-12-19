@@ -21,3 +21,13 @@ Row は編集可否、原文、候補を持つ。Allowed は各片の出力条�
 | accepted_unique | 受理した列は render の結果と一致する |
 
 本番とテストは同じ Contract.lean を lean --run で実行する。モデルの出力を信用せず、仕様から外れた候補では原文を選択する。Python と Lean の境界での文字列変換、分類、ディスク書き込みは統合テストと独立照合で確認する。
+
+## 用語集と PDF 出力
+
+Glossary.expand は本文片だけを左から照合し、登録箇所と残りの断片を分ける。登録済みの語句は推論対象から除く。Lean の Request は元の Row に任意の登録訳を付け、resolve が候補を選択する。glossary_priority と protected_priority が登録訳と固定片の優先順位を示す。glossary_verifier は登録訳の適格性と解決後の Spec がともに成立する場合に限って accepts が真になることを示す。
+
+--pdf では翻訳済みツリーの作業用コピーに luatexja を必要に応じて追加する。主文書と同名の .bbl があればジョブ名に合わせて複製する。BibTeX や Biber は自動実行しない。LuaLaTeX を 2〜4 回起動し、最後のログで未解決の引用・参照、再実行要求、重複ラベル、欠落文字を検査する。pdftotext で日本語の抽出も確認する。
+
+publish_spec は PDF ヘッダー・参照・文字欠落・日本語抽出の四つの判定がすべて成功した場合に限り保存に進むことを判定関数について示す。各判定を作る Python のログ解析や、すべての図が紙面に収まることは保証しない。
+
+組版とテキスト抽出は bubblewrap でネットワークを分離し、TeX 等を読み取り専用でマウントし、シェル実行を無効にする。組版環境がない場合にホストで直接コンパイルする経路は設けない。追加の TeX ツリーは LATEXTRANSLATE_TEXMF または ~/.cache/translate-lua/usr/share/texlive/texmf-dist から読み込める。

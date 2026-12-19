@@ -15,3 +15,23 @@ training data	訓練データ
 Figure	図
 Equation	式
 Attention Is All You Need	必要なのは注意機構だけ
+Encoder and Decoder Stacks	エンコーダとデコーダの積層構造
+Scaled Dot-Product Attention	スケールド内積注意機構
+Applications of Attention in our Model	提案モデルにおける注意機構の利用
+Position-wise Feed-Forward Networks	位置ごとの順伝播ネットワーク
+Embeddings and Softmax	埋め込みとソフトマックス
+Positional Encoding	位置符号化
+Model Architecture	モデル構造
+Why Self-Attention	自己注意機構を用いる理由
+Model Variations	モデルのバリエーション
+English Constituency Parsing	英語の句構造解析
+Training Data and Batching	訓練データとバッチ処理
+Hardware and Schedule	ハードウェアと訓練スケジュール
+Regularization	正則化
+Optimizer	最適化手法
+encoder-decoder architectures	エンコーダ・デコーダ構造
+neural networks	ニューラルネットワーク
+feed-forward network	順伝播ネットワーク
+attention mechanisms	注意機構
+attention	注意機構
+sequence transduction models	系列変換モデル

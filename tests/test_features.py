@@ -1,3 +1,4 @@
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -50,3 +51,46 @@ class Features(unittest.TestCase):
             flags[i] = False
             with self.assertRaises(ValueError):
                 approve(*flags)
+
+    def test_dictionary_only(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "paper"
+            src.mkdir()
+            (src / "main.tex").write_text("Neural\nnetwork")
+            translate(
+                src,
+                root / "ja",
+                self.fail,
+                glossary=Glossary("neural network\tニューラルネットワーク"),
+            )
+            self.assertEqual(
+                (root / "ja" / "main.tex").read_text(), "ニューラルネットワーク"
+            )
+
+    @unittest.skipUnless(
+        os.getenv("TEST_PDF") == "1", "requires Linux TeX Live and bubblewrap"
+    )
+    def test_real_pdf(self):
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "ja"
+            translate(
+                Path("examples/paper"),
+                dest,
+                lambda texts: ["日本語"] * len(texts),
+                pdf=True,
+            )
+            self.assertTrue((dest / "translated.pdf").read_bytes().startswith(b"%PDF-"))
+            src = Path(tmp) / "broken"
+            src.mkdir()
+            (src / "main.tex").write_text(
+                "\\documentclass{article}\n\\begin{document}\nSee \\ref{missing}\n\\end{document}"
+            )
+            with self.assertRaisesRegex(ValueError, "references"):
+                translate(
+                    src,
+                    Path(tmp) / "fail",
+                    lambda texts: ["日本語"] * len(texts),
+                    pdf=True,
+                )
+            self.assertFalse((Path(tmp) / "fail").exists())

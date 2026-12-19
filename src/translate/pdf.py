@@ -51,8 +51,19 @@ def isolated(work, *args):
         "--tmpfs",
         "/tmp",
     ]
-    if tree := os.getenv("LATEXTRANSLATE_TEXMF"):
-        cmd.extend(["--ro-bind",str(Path(tree).resolve(strict=True)),"/extra","--setenv","TEXMFHOME","/extra"])
+    cache = Path.home() / ".cache/translate-lua/usr/share/texlive/texmf-dist"
+    tree = os.getenv("LATEXTRANSLATE_TEXMF") or (cache if cache.is_dir() else None)
+    if tree:
+        cmd.extend(
+            [
+                "--ro-bind",
+                str(Path(tree).resolve(strict=True)),
+                "/extra",
+                "--setenv",
+                "TEXMFHOME",
+                "/extra",
+            ]
+        )
     for path in (
         "/usr",
         "/etc/texmf",
@@ -139,6 +150,9 @@ def compile_pdf(stage, main=None):
 
         if any(base.glob(job + ".*")):
             raise ValueError("build filename collision")
+        bbl = path.with_suffix(".bbl")
+        if bbl.is_file():
+            shutil.copyfile(bbl, base / (job + ".bbl"))
         for iteration in range(4):
             isolated(
                 base,
@@ -167,5 +181,3 @@ def compile_pdf(stage, main=None):
             bool(JAPANESE.search(text)),
         )
         target.write_bytes(data)
-
-

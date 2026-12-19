@@ -1,67 +1,60 @@
-# latextranslate | 英語論文を日本語で読む
+# latextranslate | arXiv 論文を日本語 PDF で読む
 
-arXiv の LaTeX ソースをローカル CPU で翻訳する CLI です。図や数式、引用キーをモデルに書き直させず、訳文を採用する処理を Lean 4 で実装・証明しています。出力は元のファイル構成を保った UTF-8 の LaTeX プロジェクトです。
+英語の LaTeX 論文をローカルで翻訳する CLI です。用語集で訳語を指定でき、数式・図・引用キーを保持した日本語 PDF と編集可能な TeX 一式を出力します。訳語の選択と保存の可否を Lean 4 で判定します。
 
-## 最小例
+## 使い方
 
-[サンプル](examples/paper/main.tex)を M2M100 で処理した結果の一部です。
-
-```diff
--\section{Results}
--The model learns from examples.
-+\section{結果}
-+モデルは例から学びます。
- \begin{figure}[h]
- \centering
- \fbox{\rule{0pt}{12mm}\rule{20mm}{3mm}}
- \caption{Training data}\label{fig:data}
- \end{figure}
-```
-
-図環境はキャプションごと保存します。式番号や引用番号は元の LaTeX コマンドに委ねます。
-
-## 実行方法
-
-WSL Linux、Python 3.12、uv、Lean 4.19.0 で確認しました。uv と elan を導入し、リポジトリ直下で実行してください。
+Linux / WSL で Python 3.12、uv、elan を用意します。PDF を作る場合は bubblewrap でユーザー名前空間を利用できる環境と、LuaLaTeX、和文フォント、Poppler が必要です。Ubuntu のパッケージ例です。
 
 ```bash
+sudo apt install bubblewrap poppler-utils texlive-luatex texlive-lang-japanese texlive-latex-extra texlive-fonts-recommended
 uv sync --locked
 lean --version
 uv run python scripts/fetch_model.py
-uv run latextranslate --source examples/paper --output out-ja
-uv run python scripts/audit.py examples/paper out-ja
+uv run latextranslate --arxiv 1706.03762 --glossary examples/terms.tsv --pdf --output out-ja
 ```
 
-初回に [M2M100 418M の int8 版](https://huggingface.co/jncraton/m2m100_418M-ct2-int8) 約 496 MB を取得し、4 ファイルの SHA-256 を照合します。モデルの保存先は `.model/m2m` です。準備後はローカルフォルダをオフラインで翻訳できます。
+生成物は **out-ja/translated.pdf** と原本と同じ相対パスの TeX、画像、スタイル等です。PDF が不要なら `--pdf` を外せます。出力先は原本の外にある未作成のパスにします。
+
+初回は [M2M100 418M int8](https://huggingface.co/jncraton/m2m100_418M-ct2-int8) 約 496 MB を取得し、4 ファイルの SHA-256 を照合します。以後は手元のフォルダをオフラインで翻訳できます。付属の例で試す場合は次のように実行します。
 
 ```bash
-uv run latextranslate --arxiv 1706.03762 --output attention-ja
-uv run latextranslate --source ./paper --output paper-ja
+uv run latextranslate --source examples/paper --glossary examples/terms.tsv --pdf --output demo-ja
+uv run python scripts/audit.py examples/paper demo-ja
 ```
 
-- 出力先には原本の外にある未作成のパスを指定します。
-- `--arxiv` は arXiv に ID を送り、ソースを取得します。新形式 ID とバージョン指定に対応します。
-- `--model DIR` で同形式の M2M100 を指定できます。任意のローカル Ollama モデルは `--ollama モデル名` で指定します。こちらは利用者がローカル推論の設定を確認してください。接続先は 127.0.0.1 の 11434 番です。
-- 出力の `unchanged` は採用できず原文を残した本文片の数です。全件が原文のままなら書き出しを中止します。
+- `--arxiv` は新形式の ID と版指定を受け取り、arXiv から tar ソースを取得します。PDF 単体には対応しません。
+- `--main sub/main.tex` で複数の主文書から選択できます。組版時に参照するファイルは主文書のディレクトリ以下に置いてください。
+- `--model DIR` で同形式の重みを指定できます。ローカル Ollama は `--ollama モデル名` で選択できます。接続先は 127.0.0.1 の 11434 番です。サーバー側でもローカル推論を選択してください。
 
-## 検証結果
+## 専門用語を登録する
 
-[Attention Is All You Need](https://arxiv.org/abs/1706.03762) のソースで、TeX 10 ファイルの本文 265 片を処理しました。独立した照合スクリプトで次の一致を確認しました。
+[用語集](examples/terms.tsv) をコピーし、英語と日本語をタブ 1 個で区切って UTF-8 で保存します。先頭が # の行はコメントです。
 
-| 照合対象 | 一致件数 |
+```tsv
+encoder	エンコーダ
+encoder-decoder	エンコーダ・デコーダ
+encoder-decoder architectures	エンコーダ・デコーダ構造
+```
+
+本文内で英字の大小を区別せず、左から単語境界を探し、同じ開始位置では最長の語句を採用します。訳語にはかな・漢字などが必要です。重複や TeX 特殊文字を含む訳語は拒否します。図はキャプションごと原文を維持します。
+
+## 実論文での検証
+
+[Attention Is All You Need](https://arxiv.org/abs/1706.03762) を取得して **15 ページの PDF** を生成しました。以前「暗号化解除アーキテクチャ」と誤訳された箇所は「エンコーダ・デコーダ構造」に変わりました。TeX 10 ファイルで用語を含む 580 片のうち 574 片を置換し、6 片は原文を残しました。
+
+| 原本と翻訳後のソースの照合 | 一致件数 |
 | --- | ---: |
 | 図環境 | 6 |
 | 画像の読み込み指定 | 9 |
 | 数式 | 308 |
 | 参照・引用・ラベル・文献項目 | 174 |
-| 画像やスタイル等の非 TeX ファイル | 13 |
+| 非 TeX ファイル | 13 |
 
-件数は正規表現で検出した範囲です。翻訳精度は別途確認が必要です。例えば encoder-decoder の誤訳を観察しました。数式や引用で文が分かれるため、前後の係り受けも崩れることがあります。
+件数は独立した照合スクリプトの検出範囲です。辞書や数式の前後で文を分割するため、語順や係り受けが崩れることがあります。置換率は翻訳精度を表しません。
 
-## 設計と保証範囲
+## 設計と検査
 
-[仕様](docs/requirements.md) → [Lean の実装と証明](src/translate/Contract.lean) → [テスト](docs/testing.md) の順に追えます。[設計判断](docs/architecture.md)と[今後の課題](docs/roadmap.md)も記録しています。
+[受け入れ仕様](docs/requirements.md) → [Lean 実装と証明](src/translate/Contract.lean) → [回帰試験](docs/testing.md) の順に追えます。[設計判断](docs/architecture.md)と[今後の課題](docs/roadmap.md)も記録しています。
 
-Lean は分割済みの片について、固定片の保存と、生成結果・検証器・仕様の一致を証明します。Python の分割処理、モデルの意味理解、論文中の数式の正しさ、PDF の組版は証明範囲外です。
-
-入力は UTF-8 の .tex を含むフォルダまたは tar 形式の arXiv ソースです。PDF 単体、独自の TeX 構文全般、任意のマクロ展開には対応していません。PDF 生成は行いません。原本によっては日本語フォントや LuaLaTeX 向けの設定が必要です。
+Lean は分割後の固定片保持、登録訳の優先、検証器と仕様の一致、PDF 検査結果に対する公開判定を証明します。TeX の解析、辞書の検索、翻訳の意味、コンパイラやログ解析の正しさは証明範囲外です。LuaLaTeX と互換性のないテンプレート、追加パッケージが必要な論文、文献データの再生成が必要な論文では組版できない場合があります。

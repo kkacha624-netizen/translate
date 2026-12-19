@@ -2,6 +2,10 @@
 
 英語の LaTeX 論文をローカルで翻訳する CLI です。用語集で訳語を指定でき、数式・図・引用キーを保持した日本語 PDF と編集可能な TeX 一式を出力します。訳語の選択と保存の可否を Lean 4 で判定します。
 
+## 翻訳品質
+
+[同じ24文を用いた比較](evaluation/README.md)で、高品質モードは従来の M2M100 と比べて chrF2 が 34.45 から 43.66 に、専門語の一致が 8 件から 21 件に、助詞や述語などの表現一致が 10 件から 19 件に改善しました。表現一致は自然さを評価するための補助指標です。
+
 ## 使い方
 
 Linux / WSL で Python 3.12、uv、elan を用意します。PDF を作る場合は bubblewrap でユーザー名前空間を利用できる環境と、LuaLaTeX、和文フォント、Poppler が必要です。Ubuntu のパッケージ例です。
@@ -11,8 +15,11 @@ sudo apt install bubblewrap poppler-utils texlive-luatex texlive-lang-japanese t
 uv sync --locked
 lean --version
 uv run python scripts/fetch_model.py
-uv run latextranslate --arxiv 1706.03762 --glossary examples/terms.tsv --pdf --output out-ja
+ollama pull translategemma:12b
+uv run latextranslate --arxiv 1706.03762 --glossary examples/terms.tsv --high-quality --pdf --output out-ja
 ```
+
+高品質モードにはローカルで動作する Ollama と TranslateGemma 12B（今回の重みは約 8.1 GB）が必要です。文の検証に失敗したときは M2M100 で補完します。CPU のみで軽く試す場合は ollama pull と --high-quality を省けます。
 
 生成物は **out-ja/translated.pdf** と原本と同じ相対パスの TeX、画像、スタイル等です。PDF が不要なら `--pdf` を外せます。出力先は原本の外にある未作成のパスにします。
 
@@ -47,7 +54,7 @@ encoder-decoder architectures	エンコーダ・デコーダ構造
 
 ## 実論文での検証
 
-[Attention Is All You Need](https://arxiv.org/abs/1706.03762) を取得して **15 ページの PDF** を生成しました。以前「暗号化解除アーキテクチャ」と誤訳された箇所は「エンコーダ・デコーダ構造」に変わりました。TeX 10 ファイルを処理し、以前の未置換 6 箇所をすべて文脈付きで翻訳しました。
+[Attention Is All You Need](https://arxiv.org/abs/1706.03762) を取得して 高品質モードで **16 ページの PDF** を生成しました。以前「暗号化解除アーキテクチャ」と誤訳された箇所は「エンコーダ・デコーダ構造」に変わりました。TeX 10 ファイルを処理し、以前の未置換 6 箇所をすべて文脈付きで翻訳しました。
 
 | 原本と翻訳後のソースの照合 | 一致件数 |
 | --- | ---: |
@@ -57,7 +64,7 @@ encoder-decoder architectures	エンコーダ・デコーダ構造
 | 参照・引用・ラベル・文献項目 | 174 |
 | 非 TeX ファイル | 13 |
 
-件数は独立した照合スクリプトの検出範囲です。保護記号を含む 163 文のうち 149 文は文単位で採用しました。残り 14 文のうち 11 文で節ごとの再翻訳を行い、最終的に 7 区間で片単位の処理を使いました。今回の 673 対象片に未置換はありませんでした。分割規則の変更で以前の 580 片とは母数が異なります。語順や係り受けの誤りは残り得ます。
+件数は独立した照合スクリプトの検出範囲です。保護記号を含む 164 文のうち 155 文は文単位で採用しました。残り 9 文のうち 7 文で節ごとの再翻訳を行い、最終的に 6 区間で片単位の処理を使いました。今回の 686 対象片に未置換はありませんでした。用語集の変更で以前とは母数が異なります。語順や係り受けの誤りは残り得ます。
 
 ## 設計と検査
 

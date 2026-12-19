@@ -4,8 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from translate.model import gemma_prompt, ollama
-from translate.quality import counts, evaluate, matches
+from translate import lean
+from translate.glossary import Glossary
+from translate.model import Hybrid, academic, gemma_prompt, ollama
+from translate.quality import counts, evaluate, generate, matches
 
 
 class Quality(unittest.TestCase):
@@ -57,9 +59,60 @@ class Quality(unittest.TestCase):
             cases = list(csv.DictReader(stream, delimiter="\t"))
         self.assertEqual(len(cases), 24)
         results = json.loads(Path("evaluation/results.json").read_text(encoding="utf8"))
-        for entry in results.values():
+        hybrid = json.loads(Path("evaluation/hybrid.json").read_text(encoding="utf8"))
+        self.assertEqual(hybrid["m2m100"], results["m2m100"])
+        for entry in [*results.values(), hybrid["high-quality"]]:
             rows = entry["outputs"]
             self.assertEqual([row["id"] for row in rows], list(range(1, 25)))
             scores, hits = evaluate(cases, [row["text"] for row in rows])
             self.assertEqual(scores, entry["scores"])
             self.assertEqual(hits, [(row["term"], row["relation"]) for row in rows])
+
+    def test_academic(self):
+        self.assertEqual(
+            academic("We train our model.", "弊社は当社のモデルを学習する。"),
+            "我々は我々のモデルを学習する。",
+        )
+        self.assertEqual(academic("Our company", "当社"), "当社")
+        self.assertEqual(academic("See ZX101Z", "製品の型番はZX101Z"), "")
+        self.assertEqual(academic("See table", "表[数字]に示す。"), "")
+        self.assertEqual(academic("Our results", "結果です。"), "結果です。")
+
+    def test_high_quality(self):
+        requests = []
+
+        def second(texts):
+            requests.extend(texts)
+            return ["値はZX101Zです。" for _ in texts]
+
+        predictor = Hybrid(
+            lambda texts: ["脱落" if "ZX" in x else "自然な訳" for x in texts], second
+        )
+        cases = [{"source": "The value is $x$."}, {"source": "Another result."}]
+        texts, kept = generate(cases, predictor, Glossary())
+        self.assertEqual(kept, 0)
+        self.assertEqual(texts, ["値は$x$です。", "自然な訳"])
+        self.assertEqual(requests, ["The value is ZX101Z."])
+
+    def test_lean_recovery(self):
+        self.assertEqual(
+            lean(
+                [["a", ["本訳", "補完"]], ["b", ["?", "補完"]], ["c", ["", "危険%"]]],
+                "recover",
+            ),
+            ["本訳", "補完", "c"],
+        )
+
+    def test_adjacent_slots(self):
+        requests = []
+
+        def primary(texts):
+            requests.extend(texts)
+            return ["ZX101Zに示す。" for _ in texts]
+
+        predictor = Hybrid(primary, self.fail)
+        cases = [{"source": r"Figure~\ref{fig:a} shows the result."}]
+        texts, kept = generate(cases, predictor, Glossary("Figure\t図"))
+        self.assertEqual(requests, ["ZX101Z shows the result."])
+        self.assertEqual(texts, [r"図~\ref{fig:a}に示す。"])
+        self.assertEqual(kept, 0)

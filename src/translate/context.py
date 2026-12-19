@@ -5,6 +5,7 @@ import sys
 from dataclasses import dataclass
 
 from . import lean, render
+from .model import Hybrid
 
 MARK = re.compile(r"ZX([0-9]+)Z")
 INLINE = re.compile(
@@ -109,14 +110,26 @@ def infer(predict, texts):
 
 def contextualize(units, predict):
     pending = [u for u in units if u.prompt]
-    for retry in (False, True):
+    attempts = [(predict, False), (predict, True)]
+    if isinstance(predict, Hybrid):
+        attempts = [(predict, False), (predict.backup, False), (predict.backup, True)]
+    for model, retry in attempts:
         if not pending:
             break
         prompts = [u.retry() if retry else u.prompt for u in pending]
-        translations = infer(predict, prompts)
+        bundles = [{} for _ in prompts]
+        if isinstance(model, Hybrid):
+            for i, prompt in enumerate(prompts):
+                for block in re.findall(r"(?:ZX[0-9]{3}Z){2,}", prompt):
+                    key = block[:6]
+                    bundles[i][key] = block
+                    prompts[i] = prompts[i].replace(block, key)
+        translations = infer(model, prompts)
         cases = []
-        for unit, prompt in zip(pending, prompts, strict=True):
+        for unit, prompt, bundle in zip(pending, prompts, bundles, strict=True):
             guess = translations[prompt].strip()
+            if bundle:
+                guess = MARK.sub(lambda m, bundle=bundle: bundle.get(m[0], m[0]), guess)
             if retry:
                 guess = NUM.sub(r"ZX\1Z", guess)
             cases.append((unit.slots, guess))
@@ -136,7 +149,20 @@ def fragments(units, predict):
     remaining = [part for u in units if u.output is None for part in u.parts]
     guesses = infer(predict, (s for edit, s, term in remaining if edit and not term))
     rows = [(e, [s, guesses.get(s, ""), t]) for e, s, t in remaining]
-    outputs = iter(render(rows)) if rows else iter(())
+    results = render(rows) if rows else []
+    if isinstance(predict, Hybrid):
+        missed = [
+            i
+            for i, ((e, s, t), out) in enumerate(zip(remaining, results, strict=True))
+            if e and not t and out == s
+        ]
+        if missed:
+            backup = infer(predict.backup, [remaining[i][1] for i in missed])
+            sources = [remaining[i][1] for i in missed]
+            recovered = lean([[s, [guesses[s], backup[s]]] for s in sources], "recover")
+            for i, out in zip(missed, recovered, strict=True):
+                results[i] = out
+    outputs = iter(results)
     kept = 0
     for unit in units:
         if unit.output is not None:

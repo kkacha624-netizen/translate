@@ -39,3 +39,11 @@ stacked self-attention	積層型自己注意機構
 point-wise, fully connected layers	位置ごとの全結合層
 parallel attention layers	並列の注意機構層
 identical layers	同一構成の層
+dot product	内積
+dot products	内積
+dot-product	内積
+dot-product attention	内積注意機構
+dot product attention	内積注意機構
+additive attention	加法型注意機構
+self-attention mechanism	自己注意機構
+self-attention mechanisms	自己注意機構

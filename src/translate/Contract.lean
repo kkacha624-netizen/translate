@@ -164,11 +164,27 @@ theorem score_verifier (xs : Hits) (out : Nat × Nat × Nat) :
   rw [eq_comm (b := out)]
   cases xs <;> simp
 
+abbrev Recovery := String × String × String
+
+def recover (r : Recovery) : String :=
+  if safe r.2.1 then r.2.1 else choose (true, r.1, r.2.2)
+
+def RecoverySpec (r : Recovery) (y : String) : Prop :=
+  (safe r.2.1 = true ∧ y = r.2.1) ∨
+  (safe r.2.1 = false ∧ Allowed (true, r.1, r.2.2) y)
+
+theorem recover_spec (r : Recovery) (y : String) :
+    y = recover r ↔ RecoverySpec r y := by
+  cases h : safe r.2.1 <;> simp [recover, RecoverySpec, h, choice]
+
 open Lean
 def main (args : List String) : IO Unit := do
   let line ← (← IO.getStdin).getLine
   let json ← IO.ofExcept (Json.parse line)
-  if args == ["score"] then
+  if args == ["recover"] then
+    let rs ← IO.ofExcept (fromJson? (α := List Recovery) json)
+    IO.println (toJson (rs.map recover)).compress
+  else if args == ["score"] then
     let xs ← IO.ofExcept (fromJson? (α := Hits) json)
     let (x,y,n) := tally xs
     IO.println (toJson (if verifyScore xs (x,y,n) then [x,y,n] else [])).compress

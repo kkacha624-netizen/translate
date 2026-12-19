@@ -11,7 +11,7 @@ from urllib.request import urlopen
 from . import split
 from .context import Unit, groups, translate_units
 from .glossary import Glossary
-from .model import local_model, ollama
+from .model import high_quality, local_model, ollama
 from .pdf import compile_pdf
 
 LIMIT = 128 * 1024 * 1024
@@ -114,6 +114,11 @@ def run():
     models = parser.add_mutually_exclusive_group()
     models.add_argument("--model", type=Path, default=Path(".model/m2m"))
     models.add_argument("--ollama")
+    models.add_argument(
+        "--high-quality",
+        action="store_true",
+        help="TranslateGemma 12B with M2M100 recovery",
+    )
     parser.add_argument("--output", type=Path, default=Path("out-ja"))
     parser.add_argument("--glossary", type=Path)
     parser.add_argument("--pdf", action="store_true")
@@ -127,7 +132,9 @@ def run():
             docs, total, kept = translate(
                 root,
                 args.output,
-                lambda texts: (
+                high_quality(args.model)
+                if args.high_quality
+                else lambda texts: (
                     ollama(args.ollama, texts)
                     if args.ollama
                     else local_model(args.model, texts)

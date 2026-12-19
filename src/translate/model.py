@@ -83,3 +83,35 @@ def ollama(name, texts):
             yield obj["response"].strip() if obj.get("done_reason") != "length" else ""
     finally:
         conn.close()
+
+
+def academic(source, text):
+    """Conservative checks for artifacts observed in masked academic text."""
+    if "[" not in source and re.search(r"\[[^\]]+\]", text):
+        return ""
+    if re.search("型番|製品番号|品番", text) and not re.search(
+        r"\b(product|part|serial|model number)\b", source, re.I
+    ):
+        return ""
+    if re.search(r"\b(we|our|ours|us)\b", source, re.I) and not re.search(
+        r"\b(company|firm|corporation|business|enterprise)\b", source, re.I
+    ):
+        text = re.sub("弊社|当社", "我々", text)
+    return text
+
+
+class Hybrid:
+    def __init__(self, primary, backup):
+        self.primary = primary
+        self.backup = backup
+
+    def __call__(self, texts):
+        for source, guess in zip(texts, self.primary(texts), strict=True):
+            yield academic(source, guess)
+
+
+def high_quality(path):
+    return Hybrid(
+        lambda texts: ollama("translategemma:12b", texts),
+        lambda texts: local_model(path, texts),
+    )

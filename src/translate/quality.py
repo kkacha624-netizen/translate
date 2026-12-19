@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from . import lean
 from .cli import translate
 from .glossary import Glossary
-from .model import local_model, ollama
+from .model import high_quality, local_model, ollama
 
 
 def matches(pattern, text):
@@ -62,6 +62,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--ollama", default="translategemma:12b")
+    parser.add_argument("--high-quality", action="store_true")
     parser.add_argument("--model", type=Path, default=Path(".model/m2m"))
     args = parser.parse_args()
     with Path("evaluation/cases.tsv").open(encoding="utf8") as f:
@@ -76,7 +77,9 @@ def main():
     results = {}
     for name, predict in [
         ("m2m100", lambda t: local_model(args.model, t)),
-        (args.ollama, lambda t: ollama(args.ollama, t)),
+        ("high-quality", high_quality(args.model))
+        if args.high_quality
+        else (args.ollama, lambda t: ollama(args.ollama, t)),
     ]:
         texts, kept = generate(cases, predict, glossary)
         scores, hits = evaluate(cases, texts)

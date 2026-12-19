@@ -1,0 +1,25 @@
+source	reference	term	relation
+The model minimizes the cross-entropy loss on the validation set.	モデルは検証セット上の交差エントロピー損失を最小化する。	交差エントロピー|クロスエントロピー	損失を.{0,16}最小
+We clip the gradients before updating the weights.	重みを更新する前に勾配をクリッピングする。	勾配	更新.{0,6}前に.{0,12}クリッ
+The learning rate decreases as the batch size increases.	バッチサイズが大きくなるにつれて学習率が低下する。	学習率	学習率[はが].{0,30}(低下|下が|減少|小さ)
+Dropout reduces overfitting when labeled examples are scarce.	ラベル付きの例が少ない場合、ドロップアウトは過学習を抑える。	過学習|過剰適合	(過学習|過剰適合)を.{0,10}(抑|軽減|減|防|低減)
+We estimate the posterior distribution from the observations.	観測値から事後分布を推定する。	事後分布	観測.{0,5}(から|基づ).{0,14}推定
+The residual connection allows gradients to flow through deep networks.	残差接続によって深いネットワークにも勾配が流れる。	残差接続|残差結合	勾配が.{0,20}流
+The loss is averaged over all nonzero entries.	すべての非ゼロ要素について損失を平均する。	非ゼロ|ゼロ以外	損失[をはが].{0,24}平均
+Increasing the sample size reduces the variance of the estimator.	標本サイズを大きくすると推定量の分散が減少する。	分散	分散[がをは].{0,10}(減|低|小さ|抑)
+The classifier assigns a label to each input sequence.	分類器は各入力系列にラベルを割り当てる。	分類器	(系列|列|シーケンス)に.{0,5}ラベルを.{0,5}(割|付)
+The baseline outperforms our method only on short sequences.	ベースラインが提案手法を上回るのは短い系列に限られる。	ベースライン	短.{0,12}(限|のみ|だけ)
+We freeze the parameters of the first layer during fine-tuning.	微調整中は第1層のパラメータを固定する。	微調整|ファインチューニング	パラメータ[ー]?を.{0,14}(固定|凍結)
+The confidence interval narrows as more measurements become available.	測定値が増えるにつれて信頼区間が狭くなる。	信頼区間	信頼区間[はが].{0,30}(狭|縮|小さ)
+The encoder maps each token to a dense vector.	エンコーダは各トークンを密なベクトルに写像する。	トークン	トークンを.{0,14}ベクトルに
+The decoder selects the hypothesis with the highest probability.	デコーダは確率が最も高い仮説を選択する。	仮説	仮説を.{0,8}選
+We use self-attention to capture long-range dependencies.	長距離の依存関係を捉えるために自己注意機構を用いる。	依存関係|依存性	自己注意機構を.{0,20}(用い|使|利用|採用)
+We remove duplicates from the training data to prevent data leakage.	データ漏洩を防ぐため、訓練データから重複を除去する。	データ(の)?(漏洩|漏えい|リーク)	訓練データから.{0,15}(除|削|取り)
+Figure~\ref{curve} shows how the error depends on the threshold.	図~\ref{curve}は誤差が閾値にどう依存するかを示す。	閾値|しきい値	(閾値|しきい値)に.{0,10}依存
+We normalize $x$ by dividing it by its standard deviation.	$x$をその標準偏差で割って正規化する。	標準偏差	標準偏差で.{0,8}割
+When $n$ doubles, the computational cost increases by a factor of four.	$n$が2倍になると計算コストは4倍になる。	計算(コスト|量|費用)	計算.{0,8}[はが].{0,6}(4|四)倍
+The eigenvalues of $A$ are independent of the choice of basis.	$A$の固有値は基底の選び方に依存しない。	固有値	(基底|基準).{0,16}(依存しな|独立|無関係|よらな)
+We add Gaussian noise to $x$ before quantization.	量子化の前に$x$にガウス雑音を加える。	量子化	(雑音|ノイズ)を.{0,12}(加|付|足)
+Equation~\eqref{loss} defines the objective function that we minimize.	式~\eqref{loss}は最小化する目的関数を定義する。	目的関数	目的関数を.{0,6}定義
+Unlike the encoder, the decoder uses a causal mask.	エンコーダとは異なり、デコーダは因果マスクを使用する。	因果(的な|的)?マスク	エンコーダと.{0,5}(異な|違).{0,6}デコーダ
+The method proposed in \cite{prior} requires less memory than our approach.	\cite{prior}で提案された手法は我々の手法よりも少ないメモリで済む。	メモリ	より.{0,15}(少|小さ|節約)

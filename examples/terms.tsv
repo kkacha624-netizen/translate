@@ -35,3 +35,7 @@ feed-forward network	順伝播ネットワーク
 attention mechanisms	注意機構
 attention	注意機構
 sequence transduction models	系列変換モデル
+stacked self-attention	積層型自己注意機構
+point-wise, fully connected layers	位置ごとの全結合層
+parallel attention layers	並列の注意機構層
+identical layers	同一構成の層

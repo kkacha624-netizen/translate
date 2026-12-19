@@ -41,3 +41,36 @@ class Context(unittest.TestCase):
         self.assertEqual(
             restore([(slots, s) for s in guesses]), ["$x$のエンコーダ"] + [None] * 6
         )
+
+    def test_clause_retry(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "src"
+            src.mkdir()
+            (src / "main.tex").write_text("The encoder predicts values using $x$.")
+            calls = []
+
+            def predict(texts):
+                calls.extend(texts)
+                return [
+                    {
+                        "The ZX101Z predicts values": "ZX101Zは値を予測する",
+                        "using ZX101Z.": "ZX101Zを使う。",
+                    }.get(s, "記号欠落")
+                    for s in texts
+                ]
+
+            translate(
+                src, root / "ja", predict, glossary=Glossary("encoder\tエンコーダ")
+            )
+            self.assertNotIn("The", calls)
+            self.assertEqual(
+                (root / "ja" / "main.tex").read_text(),
+                "エンコーダは値を予測する $x$を使う。",
+            )
+
+    def test_sentence_end_is_not_prose(self):
+        from translate.context import groups
+
+        parts = list(groups([(True, ". Next sentence.", None)]))
+        self.assertFalse(parts[0][0][0])

@@ -128,6 +128,12 @@ theorem restore_spec (c : Context) : (restore c).isSome = true ↔ ContextSpec c
   unfold restore
   split <;> simp_all [gate_spec]
 
+theorem accepted_context_order (c : Context) (h : (restore c).isSome = true) :
+    ((weave (render (c.1.map resolve)) c.2.2).filter Prod.fst).map Prod.snd =
+      render (c.1.map resolve) := by
+  apply protected_order
+  simpa [render] using ((restore_spec c).mp h).2.1
+
 open Lean
 def main (args : List String) : IO Unit := do
   let line ← (← IO.getStdin).getLine
@@ -143,4 +149,3 @@ def main (args : List String) : IO Unit := do
       (fromJson? (α := List Request × Option (List String)) json)
     let ys := candidate.getD (render (qs.map resolve))
     IO.println (toJson (accepts qs ys, ys)).compress
-

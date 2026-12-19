@@ -4,3 +4,5 @@ __pycache__/
 .ruff_cache/
 out-ja/
 *.egg-info/
+out-context-ja/
+out-context-ja-final/

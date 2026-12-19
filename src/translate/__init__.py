@@ -6,14 +6,23 @@ from .latex import split as split
 
 
 def contract(rows, candidate=None):
+    qs = [
+        [[edit, [pair[0], pair[1]]], pair[2] if len(pair) == 3 else None]
+        for edit, pair in rows
+    ]
+    return lean([qs, candidate])
+
+
+def lean(payload, *args):
     result = subprocess.run(
         [
             "lean",
             "-DwarningAsError=true",
             "--run",
             str(Path(__file__).with_name("Contract.lean")),
+            *args,
         ],
-        input=json.dumps([rows, candidate], ensure_ascii=False).encode() + b"\n",
+        input=json.dumps(payload, ensure_ascii=False).encode() + b"\n",
         check=False,
         capture_output=True,
         timeout=120,

@@ -8,7 +8,9 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from . import render, split
+from .glossary import Glossary
 from .model import local_model, ollama
+from .pdf import compile_pdf
 
 LIMIT = 128 * 1024 * 1024
 
@@ -51,7 +53,8 @@ def source(args):
         yield Path(tmp)
 
 
-def translate(root, output, predict):
+def translate(root, output, predict, *, glossary=None, pdf=False, main=None):
+    glossary = glossary or Glossary()
     root = root.resolve(strict=True)
     output = output.absolute()
     if (
@@ -75,8 +78,8 @@ def translate(root, output, predict):
                 dst.mkdir()
             elif path.is_file() and path.suffix.lower() == ".tex":
                 raw = path.read_bytes().decode()
-                pieces = split(raw)
-                if "".join(x for _, x in pieces) != raw:
+                pieces = list(glossary.expand(split(raw)))
+                if "".join(x for _, x, _ in pieces) != raw:
                     raise ValueError(f"scanner lost input in {path.name}")
                 documents.append((dst, len(spans), len(pieces)))
                 spans.extend(pieces)
@@ -84,20 +87,22 @@ def translate(root, output, predict):
                 shutil.copyfile(path, dst)
             else:
                 raise ValueError("special files are unsupported")
-        texts = list(dict.fromkeys(x for edit, x in spans if edit))
-        if not texts:
+        texts = list(dict.fromkeys(x for edit, x, term in spans if edit and not term))
+        if not any(edit for edit, _, _ in spans):
             raise ValueError("no English LaTeX prose found")
-        translations = dict(zip(texts, predict(texts), strict=True))
-        rows = [(edit, [x, translations[x] if edit else ""]) for edit, x in spans]
+        translations = dict(zip(texts, predict(texts) if texts else [], strict=True))
+        rows = [(edit, [x, translations.get(x, ""), term]) for edit, x, term in spans]
         result = render(rows)
         fallback = sum(
-            edit and x == y for (edit, x), y in zip(spans, result, strict=True)
+            edit and x == y for (edit, x, _), y in zip(spans, result, strict=True)
         )
-        count = sum(edit for edit, _ in spans)
+        count = sum(edit for edit, _, _ in spans)
         if fallback == count:
             raise ValueError("no translations accepted")
         for path, start, size in documents:
             path.write_bytes("".join(result[start : start + size]).encode())
+        if pdf:
+            compile_pdf(stage, main)
         stage.rename(output)
         return len(documents), count, fallback
 
@@ -113,8 +118,14 @@ def run():
     models.add_argument("--model", type=Path, default=Path(".model/m2m"))
     models.add_argument("--ollama")
     parser.add_argument("--output", type=Path, default=Path("out-ja"))
+    parser.add_argument("--glossary", type=Path)
+    parser.add_argument("--pdf", action="store_true")
+    parser.add_argument("--main", type=Path)
     args = parser.parse_args()
     try:
+        glossary = Glossary(
+            args.glossary.read_text(encoding="utf-8-sig") if args.glossary else ""
+        )
         with source(args) as root:
             docs, total, kept = translate(
                 root,
@@ -124,6 +135,9 @@ def run():
                     if args.ollama
                     else local_model(args.model, texts)
                 ),
+                glossary=glossary,
+                pdf=args.pdf,
+                main=args.main,
             )
     except (ValueError, RuntimeError, OSError, tarfile.TarError, KeyError) as exc:
         parser.error(str(exc))

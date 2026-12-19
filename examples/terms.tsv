@@ -1,0 +1,17 @@
+# English	日本語
+encoder-decoder	エンコーダ・デコーダ
+encoder	エンコーダ
+decoder	デコーダ
+recurrent neural networks	再帰型ニューラルネットワーク
+long short-term memory	長短期記憶
+gated recurrent	ゲート付き再帰型
+self-attention	自己注意機構
+multi-head attention	マルチヘッド注意機構
+attention mechanism	注意機構
+Transformer	トランスフォーマー
+machine translation	機械翻訳
+state of the art	最先端
+training data	訓練データ
+Figure	図
+Equation	式
+Attention Is All You Need	必要なのは注意機構だけ

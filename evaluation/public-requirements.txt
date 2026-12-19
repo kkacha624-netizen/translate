@@ -1,0 +1,10 @@
+unbabel-comet==2.2.6
+torch==2.8.0
+transformers==4.49.0
+pytorch-lightning==2.5.5
+sacrebleu==2.5.1
+setuptools==80.9.0
+numpy==1.26.4
+sentencepiece==0.2.3
+tokenizers==0.21.4
+torchmetrics==0.10.3

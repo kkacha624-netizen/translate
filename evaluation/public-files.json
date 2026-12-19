@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://huggingface.co/FacebookAI/xlm-roberta-large/resolve/c23d21b0620b635a76227c604d44e43a9f0ee389/config.json",
+    "path": "xlm-roberta-large/config.json",
+    "sha256": "ec7c3a99c58a38ebb702a2297f1c4586944e841b5eb29d201ff87e0f9c9abe0e"
+  },
+  {
+    "url": "https://huggingface.co/FacebookAI/xlm-roberta-large/resolve/c23d21b0620b635a76227c604d44e43a9f0ee389/sentencepiece.bpe.model",
+    "path": "xlm-roberta-large/sentencepiece.bpe.model",
+    "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+  },
+  {
+    "url": "https://huggingface.co/FacebookAI/xlm-roberta-large/resolve/c23d21b0620b635a76227c604d44e43a9f0ee389/tokenizer_config.json",
+    "path": "xlm-roberta-large/tokenizer_config.json",
+    "sha256": "994f46754c5bf4014f1aa92d34b1374319c3a6b3f702105cd5b742beaecd18ce"
+  },
+  {
+    "url": "https://huggingface.co/FacebookAI/xlm-roberta-large/resolve/c23d21b0620b635a76227c604d44e43a9f0ee389/tokenizer.json",
+    "path": "xlm-roberta-large/tokenizer.json",
+    "sha256": "a898ea75433890f6610f4e470b8ebeb0c21dce5c8dd61f892eb09eb5919d2e2c"
+  },
+  {
+    "url": "https://huggingface.co/rinna/japanese-gpt2-small/resolve/f7fdefe2941d9629a7b2894564435e0e035df6a6/config.json",
+    "path": "japanese-gpt2-small/config.json",
+    "sha256": "4d24067dce6d871e567adb695ed55f6b318ba8bfa2d022c37608e6a13000abe1"
+  },
+  {
+    "url": "https://huggingface.co/rinna/japanese-gpt2-small/resolve/f7fdefe2941d9629a7b2894564435e0e035df6a6/model.safetensors",
+    "path": "japanese-gpt2-small/model.safetensors",
+    "sha256": "190ab28ad38053ea6f39198e7b5228bc2be8914cc524f0e731dd66d5a35ba246"
+  },
+  {
+    "url": "https://huggingface.co/rinna/japanese-gpt2-small/resolve/f7fdefe2941d9629a7b2894564435e0e035df6a6/special_tokens_map.json",
+    "path": "japanese-gpt2-small/special_tokens_map.json",
+    "sha256": "a4fdf54099a0e4b6d81bff96557662ef8ef3ccd9e5a5fbdb8117b33fe1c608b5"
+  },
+  {
+    "url": "https://huggingface.co/rinna/japanese-gpt2-small/resolve/f7fdefe2941d9629a7b2894564435e0e035df6a6/spiece.model",
+    "path": "japanese-gpt2-small/spiece.model",
+    "sha256": "b5cbdfa8aa7c54c8c5af85b78c309c54a5f2749a20468bf6f60eee007fe6fec1"
+  },
+  {
+    "url": "https://huggingface.co/rinna/japanese-gpt2-small/resolve/f7fdefe2941d9629a7b2894564435e0e035df6a6/tokenizer_config.json",
+    "path": "japanese-gpt2-small/tokenizer_config.json",
+    "sha256": "bea5023449df29f226cc37cd583f7317758256a343ac042dfa141d55fe57c464"
+  },
+  {
+    "url": "https://huggingface.co/Unbabel/wmt22-comet-da/resolve/2760a223ac957f30acfb18c8aa649b01cf1d75f2/hparams.yaml",
+    "path": "wmt22-comet-da/hparams.yaml",
+    "sha256": "265ef22345ea5b9ffa020a7fe5be613a95ff931c44bf8d09a26d96c6c6048f60"
+  },
+  {
+    "url": "https://huggingface.co/Unbabel/wmt22-comet-da/resolve/2760a223ac957f30acfb18c8aa649b01cf1d75f2/checkpoints/model.ckpt",
+    "path": "wmt22-comet-da/model.ckpt",
+    "sha256": "e213091cde220f97b89f8bdfa750c458cfea741ad62affb455b59900210ff2af"
+  },
+  {
+    "url": "https://www2.nict.go.jp/astrec-att/member/mutiyama/paranatcom/ParaNatCom-20201127.zip",
+    "path": "para.zip",
+    "sha256": "73d1510f7f04872605a57269615b8db4cc65d07ec1be524d6ebc1f7f94a35785"
+  }
+]

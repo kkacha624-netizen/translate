@@ -23,6 +23,9 @@ class Features(unittest.TestCase):
             )
 
             def predict(texts):
+                if texts != ["networking"]:
+                    self.assertIn("networking", texts[0])
+                    return ["記号欠落"]
                 self.assertEqual(texts, ["networking"])
                 return ["通信"]
 

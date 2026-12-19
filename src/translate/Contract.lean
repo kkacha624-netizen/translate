@@ -79,11 +79,63 @@ theorem publish_spec (p r g j : Bool) :
     publish p r g j = true ↔ p = true ∧ r = true ∧ g = true ∧ j = true := by
   simp [publish, and_assoc]
 
+abbrev Context := List Request × List Nat × List String
+
+def clean (s : String) : Bool :=
+  s.toList.all (fun c => c.toNat ≥ 32 && !"\\{}$&#%_^~".toList.contains c)
+
+def ContextSpec (c : Context) : Prop :=
+  c.2.1 = List.range c.1.length ∧
+  c.2.2.length = c.1.length + 1 ∧
+  (∀ q ∈ c.1, valid q = true) ∧
+  (∀ s ∈ c.2.2, clean s = true) ∧
+  safe (String.join c.2.2) = true
+
+def gate (c : Context) : Bool :=
+  c.2.1 == List.range c.1.length &&
+  c.2.2.length == c.1.length + 1 &&
+  c.1.all valid && c.2.2.all clean && safe (String.join c.2.2)
+
+theorem gate_spec (c : Context) : gate c = true ↔ ContextSpec c := by
+  simp [gate, ContextSpec, and_assoc]
+
+def weave : List String → List String → List (Bool × String)
+  | a :: rest, s :: tail => (false,s) :: (true,a) :: weave rest tail
+  | _, ss => ss.map fun s => (false,s)
+
+theorem protected_order (as' ss : List String) (h : ss.length = as'.length + 1) :
+    ((weave as' ss).filter Prod.fst).map Prod.snd = as' := by
+  induction as' generalizing ss with
+  | nil =>
+    cases ss with
+    | nil => simp at h
+    | cons s tail =>
+      have ht : tail = [] := by simpa using h
+      simp [ht, weave]
+  | cons a rest ih =>
+    cases ss with
+    | nil => simp at h
+    | cons s tail =>
+      have ht : tail.length = rest.length + 1 := by simpa using h
+      simp [weave, ih tail ht]
+
+def restore (c : Context) : Option String :=
+  if gate c then
+    some (String.join ((weave (render (c.1.map resolve)) c.2.2).map Prod.snd))
+  else none
+
+theorem restore_spec (c : Context) : (restore c).isSome = true ↔ ContextSpec c := by
+  unfold restore
+  split <;> simp_all [gate_spec]
+
 open Lean
 def main (args : List String) : IO Unit := do
   let line ← (← IO.getStdin).getLine
   let json ← IO.ofExcept (Json.parse line)
-  if args == ["pdf"] then
+  if args == ["context"] then
+    let cs ← IO.ofExcept (fromJson? (α := List Context) json)
+    IO.println (toJson (cs.map restore)).compress
+  else if args == ["pdf"] then
     let (p,r,g,j) ← IO.ofExcept (fromJson? (α := Bool × Bool × Bool × Bool) json)
     IO.println (toJson (publish p r g j)).compress
   else
@@ -91,3 +143,4 @@ def main (args : List String) : IO Unit := do
       (fromJson? (α := List Request × Option (List String)) json)
     let ys := candidate.getD (render (qs.map resolve))
     IO.println (toJson (accepts qs ys, ys)).compress
+

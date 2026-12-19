@@ -8,7 +8,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.request import urlopen
 
-from . import render, split
+from . import split
+from .context import Unit, groups, translate_units
 from .glossary import Glossary
 from .model import local_model, ollama
 from .pdf import compile_pdf
@@ -82,22 +83,17 @@ def translate(root, output, predict, *, glossary=None, pdf=False, main=None):
                 pieces = list(glossary.expand(split(raw)))
                 if "".join(x for _, x, _ in pieces) != raw:
                     raise ValueError(f"scanner lost input in {path.name}")
+                pieces = [Unit(group) for group in groups(pieces)]
                 documents.append((dst, len(spans), len(pieces)))
                 spans.extend(pieces)
             elif path.is_file():
                 shutil.copyfile(path, dst)
             else:
                 raise ValueError("special files are unsupported")
-        texts = list(dict.fromkeys(x for edit, x, term in spans if edit and not term))
-        if not any(edit for edit, _, _ in spans):
+        if not any(e for u in spans for e, _, _ in u.parts):
             raise ValueError("no English LaTeX prose found")
-        translations = dict(zip(texts, predict(texts) if texts else [], strict=True))
-        rows = [(edit, [x, translations.get(x, ""), term]) for edit, x, term in spans]
-        result = render(rows)
-        fallback = sum(
-            edit and x == y for (edit, x, _), y in zip(spans, result, strict=True)
-        )
-        count = sum(edit for edit, _, _ in spans)
+        count, fallback = translate_units(spans, predict)
+        result = [u.output for u in spans]
         if fallback == count:
             raise ValueError("no translations accepted")
         for path, start, size in documents:

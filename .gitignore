@@ -1,0 +1,6 @@
+.venv/
+.model/
+__pycache__/
+.ruff_cache/
+out-ja/
+*.egg-info/

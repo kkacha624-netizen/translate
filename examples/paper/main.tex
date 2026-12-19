@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{luatexja,amsmath}
+\title{Learning from data}
+\author{Example}
+\begin{document}
+\maketitle
+\section{Results}
+The model learns from examples.
+\begin{figure}[h]
+\centering
+\fbox{\rule{0pt}{12mm}\rule{20mm}{3mm}}
+\caption{Training data}\label{fig:data}
+\end{figure}
+
+Figure~\ref{fig:data} shows the training data.
+\begin{equation}\label{eq:loss}
+L = \sum_i (y_i - \hat y_i)^2
+\end{equation}
+We minimize the loss in Equation~\eqref{eq:loss}.
+\end{document}
